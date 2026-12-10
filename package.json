@@ -1,7 +1,7 @@
 {
   "name": "x402-markets",
   "version": "0.1.0",
-  "description": "Crypto prices via CoinGecko and SEC filings via EDGAR — real market data per lookup",
+  "description": "x402 paywalled market data service: CoinGecko crypto prices and SEC EDGAR filings per request, paid in USDC on Base or Solana",
   "license": "Apache-2.0",
   "author": "nirholas <nichxbt@gmail.com>",
   "type": "module",
@@ -31,7 +31,11 @@
     "prices",
     "filings",
     "market-data",
-    "finance"
+    "finance",
+    "sec-edgar",
+    "x402-paywall",
+    "express",
+    "typescript"
   ],
   "scripts": {
     "dev": "tsx src/server.ts",

@@ -3,8 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>x402-markets — pay-per-lookup crypto prices and SEC filings for AI agents</title>
-<meta name="description" content="Crypto prices via CoinGecko and SEC filings via EDGAR — real market data per lookup Paid per request in USDC on Base or Solana via x402.">
+<title>x402-markets: pay-per-request crypto prices and SEC filings API with x402</title>
+<meta name="description" content="x402-markets sells CoinGecko crypto prices ($0.001) and SEC EDGAR filings ($0.003) per request, paid in USDC on Base or Solana with x402. TypeScript, Apache-2.0.">
+<link rel="canonical" href="https://nirholas.github.io/x402-markets/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="x402-markets">
+<meta property="og:title" content="x402-markets: pay-per-request crypto prices and SEC filings API with x402">
+<meta property="og:description" content="x402-markets sells CoinGecko crypto prices ($0.001) and SEC EDGAR filings ($0.003) per request, paid in USDC on Base or Solana with x402. TypeScript, Apache-2.0.">
+<meta property="og:url" content="https://nirholas.github.io/x402-markets/">
+<meta property="og:image" content="https://nirholas.github.io/x402-markets/og.svg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="x402-markets: pay-per-request crypto prices and SEC filings API with x402">
+<meta name="twitter:description" content="x402-markets sells CoinGecko crypto prices ($0.001) and SEC EDGAR filings ($0.003) per request, paid in USDC on Base or Solana with x402. TypeScript, Apache-2.0.">
+<meta name="twitter:image" content="https://nirholas.github.io/x402-markets/og.svg">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "x402-markets",
+  "description": "x402-markets sells CoinGecko crypto prices ($0.001) and SEC EDGAR filings ($0.003) per request, paid in USDC on Base or Solana with x402. TypeScript, Apache-2.0.",
+  "url": "https://nirholas.github.io/x402-markets/",
+  "codeRepository": "https://github.com/nirholas/x402-markets",
+  "programmingLanguage": "TypeScript",
+  "runtimePlatform": "Node.js",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0",
+  "author": {
+    "@type": "Person",
+    "name": "nirholas",
+    "url": "https://github.com/nirholas"
+  }
+}</script>
 <style>
   :root {
     --accent: #0052ff;
@@ -61,7 +89,7 @@
   <header>
     <span class="badge">x402 · USDC on Base or Solana</span>
     <h1>x402-markets</h1>
-    <p class="tagline">Crypto spot prices from CoinGecko and parsed SEC EDGAR filings, one paid lookup at a time. $0.001 for a price snapshot, $0.003 for a company's recent filings — decoded, summarized, and linked. No API key, no account, no subscription.</p>
+    <p class="tagline">Crypto spot prices from CoinGecko and parsed SEC EDGAR filings, one paid lookup at a time. $0.001 for a price snapshot, $0.003 for a company's recent filings - decoded, summarized, and linked. No API key, no account, no subscription.</p>
     <div class="cta">
       <a class="btn btn-primary" href="https://github.com/nirholas/x402-markets">GitHub</a>
       <a class="btn btn-ghost" href="tutorial.md">Tutorial</a>
@@ -79,7 +107,7 @@ npm run dev</code></pre>
     <table>
       <tr><th>Route</th><th>Price</th><th>Returns</th></tr>
       <tr><td><code>GET /price/:coinId</code></td><td class="price">$0.001</td>
-        <td>Spot price, 1h/24h/7d change, 24h high–low range, volume, market cap, supply, and distance from all-time high and low</td></tr>
+        <td>Spot price, 1h/24h/7d change, 24h high-low range, volume, market cap, supply, and distance from all-time high and low</td></tr>
       <tr><td><code>GET /filings/:ticker</code></td><td class="price">$0.003</td>
         <td>Company identity (CIK, SIC, exchanges) plus recent filings with form, dates, direct document link, decoded 8-K items, and a plain-English summary</td></tr>
       <tr><td><code>GET /</code>, <code>GET /health</code>, <code>GET /.well-known/x402</code></td>
@@ -158,9 +186,9 @@ const artifact = await res.json(); // purchased artifact, in-response</code></pr
     <ul class="links">
       <li><a href="https://github.com/nirholas/x402-markets">Source on GitHub</a></li>
       <li><a href="tutorial.md">Full tutorial</a> · <a href="api.md">API reference</a> · <a href="agents.md">For AI agents</a></li>
-      <li><a href="https://github.com/nirholas/x402-markets/blob/main/skill.md">skill.md</a> — the agent-facing skill file</li>
-      <li><a href="https://github.com/nirholas/x402-markets/blob/main/public/.well-known/x402">/.well-known/x402</a> — discovery manifest (also served live by the app)</li>
-      <li><a href="https://github.com/nirholas/x402-markets/blob/main/openapi.json">openapi.json</a> — OpenAPI 3.1</li>
+      <li><a href="https://github.com/nirholas/x402-markets/blob/main/skill.md">skill.md</a> - the agent-facing skill file</li>
+      <li><a href="https://github.com/nirholas/x402-markets/blob/main/public/.well-known/x402">/.well-known/x402</a> - discovery manifest (also served live by the app)</li>
+      <li><a href="https://github.com/nirholas/x402-markets/blob/main/openapi.json">openapi.json</a> - OpenAPI 3.1</li>
       <li><a href="https://x402.org">x402 protocol</a> · <a href="https://x402scan.com">x402scan</a></li>
     </ul>
   </section>

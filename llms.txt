@@ -1,6 +1,6 @@
 # x402-markets
 
-> Crypto prices via CoinGecko and SEC filings via EDGAR: real market data per lookup, paid with x402: USDC on Base or Solana.
+> TypeScript Express service that sells CoinGecko crypto prices and SEC EDGAR filings per request behind an x402 paywall, paid in USDC on Base or Solana.
 
 x402-markets is an open-source repository by nirholas, part of the three.ws ecosystem.
 
@@ -10,11 +10,12 @@ x402-markets is an open-source repository by nirholas, part of the three.ws ecos
 - [Why x402 for this](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#why-x402-for-this)
 - [Quickstart](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#quickstart)
 - [API](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#api)
-- [How x402 works](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#how-x402-works)
-- [Real backend / API keys](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#real-backend-api-keys)
+- [What the 402 asks for](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#what-the-402-asks-for)
+- [Configuration](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#configuration)
+- [Known limitations](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#known-limitations)
 - [For AI agents](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#for-ai-agents)
-- [Docs](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#docs)
-- [Support](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#support)
+- [FAQ](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#faq)
+- [License](https://github.com/nirholas/x402-markets/blob/HEAD/README.md#license)
 - [AGENTS.md](https://github.com/nirholas/x402-markets/blob/HEAD/AGENTS.md): guidance for coding agents
 - [Full text for LLMs](https://github.com/nirholas/x402-markets/blob/HEAD/llms-full.txt): the README inlined
 

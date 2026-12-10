@@ -4,27 +4,29 @@ Operating notes for AI coding agents (Claude Code, Codex, Cursor, Copilot and ot
 
 ## What this repository is
 
-Crypto prices via CoinGecko and SEC filings via EDGAR - real market data per lookup, paid with x402: USDC on Base or Solana.
+x402-markets is a TypeScript Express service that sells crypto spot prices (CoinGecko) and SEC filings (EDGAR) per request behind an x402 paywall that takes USDC on Base or Solana. Both upstreams are keyless and called live.
 
 - Homepage: https://nirholas.github.io/x402-markets/
 - Source: https://github.com/nirholas/x402-markets
-- Primary language: TypeScript
+- Primary language: TypeScript (ESM, Node `^22.20.0 || >=24.5.0`)
 - License: Apache License 2.0 (see the LICENSE file)
 
 ## Repository layout
 
-- `docs/`
-- `examples/`
-- `public/`
-- `src/`
-- `README.md`
-- `LICENSE`
-- `package.json`
+- `src/server.ts`: Express app, the paid route table (`GET /price/:coinId` $0.001, `GET /filings/:ticker` $0.003), free routes, error mapping.
+- `src/payments.ts`: dual-rail x402 paywall. Builds the 402 `accepts` for Base and Solana, then verifies and settles through the facilitator. Network and payTo come from env.
+- `src/service.ts`: CoinGecko and EDGAR clients, coin aliases, form and 8-K item glossaries.
+- `src/schemas.ts`: output schemas advertised in the 402 challenge.
+- `public/`: files served by the app itself (`.well-known/x402`, `openapi.json`, `index.html`, favicon, og image).
+- `docs/`: the GitHub Pages site (legacy build from `main:/docs`, `.nojekyll`). Separate from `public/`.
+- `examples/`: agent client, curl walkthrough, MCP tool config. `plugins/` and `.claude-plugin/`: Claude Code plugin.
+- `skill.md`, `openapi.json`, `llms.txt`, `llms-full.txt` at the root: agent-facing contracts. `llms-full.txt` is the README up to `## Star History`; regenerate it after editing the README.
 
 ## Setup
 
 ```bash
 npm install
+npm run dev     # http://localhost:4023, no configuration needed
 ```
 
 ## Commands
@@ -32,11 +34,17 @@ npm install
 | Task | Command |
 |---|---|
 | dev | `npm run dev` |
-| start | `npm start` |
 | build | `npm run build` |
+| start | `npm start` |
 | typecheck | `npm run typecheck` |
+| buy from an agent | `PRIVATE_KEY=0x... npm run client` |
 
-Run the test and lint commands above before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+There is no test suite in this repository. Run `npm run typecheck` before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+
+## Gotchas
+
+- The paywall settles the payment before the route handler runs (`src/payments.ts`), so validation errors and upstream failures after it are not refunded. Do not document "nothing settled" for those paths.
+- `SOLANA_NETWORK` flips to devnet only when it equals `devnet`; any other value (including unset) means Solana mainnet.
 
 ## Conventions
 

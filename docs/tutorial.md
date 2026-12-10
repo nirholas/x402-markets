@@ -10,7 +10,7 @@ cd x402-markets
 npm install
 ```
 
-Node 18 or newer.
+Node `^22.20.0 || >=24.5.0` (the `engines` range in `package.json`).
 
 ## 2. Configure (optional)
 
@@ -185,13 +185,15 @@ Full field-by-field reference: [api.md](api.md).
 NETWORK=base
 PAY_TO_ADDRESS=0xYourRealAddress
 
-# Solana: mainnet (this is already the default)
+# Solana: mainnet (this is already the default, so for testing set SOLANA_NETWORK=devnet)
 SOLANA_NETWORK=mainnet-beta
 SOLANA_PAY_TO_ADDRESS=YourRealSolanaAddress
 SOLANA_RPC_URL=https://your-dedicated-rpc.example.com
 
-# A facilitator that settles on the networks you accept
-FACILITATOR_URL=https://x402.org/facilitator
+# A facilitator that settles on the networks you accept. The x402.org facilitator
+# lists only test networks at /supported, so pick one whose /supported lists base
+# and solana (check it before you go live).
+FACILITATOR_URL=https://your-facilitator.example.com
 ```
 
 Then run `npm run build && npm start`. Nothing else changes: the same routes,

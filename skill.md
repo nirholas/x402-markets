@@ -188,10 +188,10 @@ Recent SEC EDGAR filings for a US-listed ticker, parsed and summarized
 | 400 | `invalid_currency` | `vs` is not a currency code such as `usd`, `eur`, `jpy`. |
 | 400 | `invalid_limit` | `limit` outside 1…100. |
 | 404 | `not_found` | No such CoinGecko coin, or no SEC registrant under that ticker. |
-| 503 | `upstream_rate_limited` | CoinGecko or EDGAR rate-limited this server. `Retry-After` included. Nothing settled. |
-| 502 | `upstream_error` | The upstream failed or timed out. Nothing settled. |
+| 503 | `upstream_rate_limited` | CoinGecko or EDGAR rate-limited this server. `Retry-After` included. |
+| 502 | `upstream_error` | The upstream failed or timed out. |
 | 402 | — | Payment required or rejected. Body carries `accepts` (both rails) and an `error` reason. |
-| 500 | `no_payment_rail_configured` | Server has neither a valid EVM nor Solana payTo. |
+| 503 | `no_payment_rail_configured` | Server has neither a valid EVM nor Solana payTo. |
 
 ## Data source
 

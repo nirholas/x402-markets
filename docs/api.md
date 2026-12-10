@@ -88,10 +88,10 @@ curl -s -H "X-PAYMENT: <base64 payload>" "http://localhost:4023/price/bitcoin"
 
 | HTTP | `error` | When |
 |------|---------|------|
-| 400 | `invalid_coin_id` | Path segment is not a plausible id. Nothing settled. |
-| 400 | `invalid_currency` | `vs` is not a currency code. Nothing settled. |
-| 404 | `not_found` | CoinGecko has no coin with that id. Nothing settled. |
-| 503 | `upstream_rate_limited` | CoinGecko throttled this server. Nothing settled. |
+| 400 | `invalid_coin_id` | Path segment is not a plausible id. |
+| 400 | `invalid_currency` | `vs` is not a currency code. |
+| 404 | `not_found` | CoinGecko has no coin with that id. |
+| 503 | `upstream_rate_limited` | CoinGecko throttled this server. |
 | 402 | — | No or invalid `X-PAYMENT`. Body carries `accepts` with both rails. |
 | 502 | `upstream_error` | The upstream data source failed or timed out. |
 
@@ -178,10 +178,10 @@ curl -s -H "X-PAYMENT: <base64 payload>" "http://localhost:4023/filings/AAPL?lim
 
 | HTTP | `error` | When |
 |------|---------|------|
-| 400 | `missing_ticker` | Empty path segment. Nothing settled. |
-| 400 | `invalid_limit` | `limit` outside 1…100. Nothing settled. |
-| 404 | `not_found` | No SEC registrant is listed under that ticker. Nothing settled. |
-| 503 | `upstream_rate_limited` | EDGAR throttled this server. Nothing settled. |
+| 400 | `missing_ticker` | Empty path segment. |
+| 400 | `invalid_limit` | `limit` outside 1…100. |
+| 404 | `not_found` | No SEC registrant is listed under that ticker. |
+| 503 | `upstream_rate_limited` | EDGAR throttled this server. |
 | 402 | — | No or invalid `X-PAYMENT`. Body carries `accepts` with both rails. |
 | 502 | `upstream_error` | The upstream data source failed or timed out. |
 
