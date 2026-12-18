@@ -14,9 +14,9 @@ x402-markets is a TypeScript Express service that sells crypto spot prices (Coin
 ## Repository layout
 
 - `src/server.ts`: Express app, the paid route table (`GET /price/:coinId` $0.001, `GET /filings/:ticker` $0.003), free routes, error mapping.
-- `src/payments.ts`: dual-rail x402 paywall. Builds the 402 `accepts` for Base and Solana, then verifies and settles through the facilitator. Network and payTo come from env.
+- `src/payments.ts`: dual-rail x402 v2 paywall. Builds the 402 challenge for Base and Solana, verifies the payment, runs the route, and settles through the facilitator only if the route answered below 400. `src/x402.ts` is the shared protocol layer (headers, CAIP-2 networks, facilitator client) on the official `@x402/*` packages; network and payTo come from env.
 - `src/service.ts`: CoinGecko and EDGAR clients, coin aliases, form and 8-K item glossaries.
-- `src/schemas.ts`: output schemas advertised in the 402 challenge.
+- `src/schemas.ts`: route schemas advertised in the 402 challenge as the x402 v2 Bazaar extension.
 - `public/`: files served by the app itself (`.well-known/x402`, `openapi.json`, `index.html`, favicon, og image).
 - `docs/`: the GitHub Pages site (legacy build from `main:/docs`, `.nojekyll`). Separate from `public/`.
 - `examples/`: agent client, curl walkthrough, MCP tool config. `plugins/` and `.claude-plugin/`: Claude Code plugin.
@@ -43,8 +43,8 @@ There is no test suite in this repository. Run `npm run typecheck` before you co
 
 ## Gotchas
 
-- The paywall settles the payment before the route handler runs (`src/payments.ts`), so validation errors and upstream failures after it are not refunded. Do not document "nothing settled" for those paths.
-- `SOLANA_NETWORK` flips to devnet only when it equals `devnet`; any other value (including unset) means Solana mainnet.
+- The paywall settles the payment only after the route handler answers below 400 (`src/payments.ts`), so validation errors and upstream failures are not charged. Keep the docs saying so.
+- Both rails default to testnets: Base Sepolia, and Solana Devnet, which follows `NETWORK` unless `SOLANA_NETWORK` is set. `NETWORK=base` moves both to mainnet. One facilitator (`FACILITATOR_URL`) settles both rails.
 
 ## Conventions
 

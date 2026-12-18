@@ -26,8 +26,8 @@ npm run dev            # http://localhost:4023, no configuration needed
 See the paywall with no wallet:
 
 ```bash
-curl -s "http://localhost:4023/price/bitcoin" | jq '.accepts[] | {network, maxAmountRequired, asset, payTo}'
-# HTTP 402, one entry per rail: base-sepolia and solana
+curl -s "http://localhost:4023/price/bitcoin" | jq '.accepts[] | {network, amount, asset, payTo}'
+# HTTP 402, one entry per rail: eip155:84532 (Base Sepolia) and solana:EtWTRABZ… (Solana Devnet)
 ```
 
 Buy it from an agent, with a Base Sepolia key funded from https://faucet.circle.com:
@@ -52,19 +52,19 @@ Full reference: [docs/api.md](docs/api.md), [openapi.json](openapi.json).
 
 ## What the 402 asks for
 
-The route replies HTTP 402 with an `accepts` array holding both rails. The amount is the route price in USDC base units (6 decimals), so `$0.001` is `1000`. Scheme is `exact`, `maxTimeoutSeconds` is 120.
+The service speaks x402 v2. The route replies HTTP 402 with the `PaymentRequired` object in the `PAYMENT-REQUIRED` header (base64) and as the JSON body. Its `accepts` array holds both rails with CAIP-2 network ids. `amount` is the route price in USDC atomic units (6 decimals), so `$0.001` is `1000`. Scheme is `exact`, `maxTimeoutSeconds` is 120.
 
 | Rail | Network (default) | USDC asset | Facilitator |
 |------|-------------------|------------|-------------|
-| EVM | `base-sepolia` (`NETWORK=base` for mainnet) | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` (mainnet: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) | `https://x402.org/facilitator` |
-| Solana | **`solana` mainnet** (`SOLANA_NETWORK=devnet` for `solana-devnet`) | `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` (devnet: `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`) | `https://x402.org/facilitator` |
+| EVM | `eip155:84532` Base Sepolia (`NETWORK=base` for `eip155:8453` Base mainnet) | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` (mainnet: `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) | `https://x402.org/facilitator` on testnets, `https://facilitator.payai.network` on mainnet |
+| Solana | `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1` Devnet; follows `NETWORK` to `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` mainnet | `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU` (mainnet: `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`) | the same facilitator |
 
 Two things to know before you run it:
 
-- **The Solana rail defaults to mainnet, the Base rail to a testnet.** The code in `src/payments.ts` flips Solana to devnet only when `SOLANA_NETWORK=devnet`. The `x402.org` facilitator lists only test networks (`base-sepolia`, `solana-devnet`) at its `/supported` endpoint, so with the defaults a Solana payment cannot be verified there. For a test run set `SOLANA_NETWORK=devnet`. For real money, set `FACILITATOR_URL` to a facilitator whose `/supported` lists the network you accept.
+- **Both rails default to testnets.** Base Sepolia, and Solana Devnet, which follows the Base rail unless `SOLANA_NETWORK` is set. `NETWORK=base` moves both to mainnet. One facilitator (`FACILITATOR_URL`) settles both rails: it defaults to `https://x402.org/facilitator` when both rails are testnets (it settles only Base Sepolia and Solana Devnet) and to `https://facilitator.payai.network` otherwise. At startup the server reads the facilitator's `/supported` list and leaves out any rail it cannot settle, with a log line.
 - **The default `payTo` addresses belong to the x402 Suite** (`0x40252CFDF8B20Ed757D61ff157719F33Ec332402` and `WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW`). Set `PAY_TO_ADDRESS` and `SOLANA_PAY_TO_ADDRESS` to be paid yourself. The server prints a note at boot while the defaults are in use. A rail whose address is invalid is dropped from `accepts` with a warning.
 
-The client signs an EIP-3009 USDC authorization on Base (no gas for the payer) or an SPL `transferChecked` on Solana whose fee payer is the facilitator (USDC only, no SOL). The paid response carries the receipt in the `X-PAYMENT-RESPONSE` header.
+The client signs an EIP-3009 USDC authorization on Base (no gas for the payer) or an SPL `transferChecked` on Solana whose fee payer is the facilitator's (read from its `/supported` list; USDC only, no SOL), and retries with it in the `PAYMENT-SIGNATURE` header. The server verifies the payment, runs the route, and settles only if the route answered below 400. The paid response carries the receipt in the `PAYMENT-RESPONSE` header.
 
 ## Configuration
 
@@ -74,17 +74,15 @@ All variables are optional. The full list is in [.env.example](.env.example).
 |-----|---------|--------|
 | `PORT` | `4023` | Listen port |
 | `PAY_TO_ADDRESS`, `SOLANA_PAY_TO_ADDRESS` | suite addresses | Where USDC is paid |
-| `NETWORK` | `base-sepolia` | `base` for Base mainnet |
-| `SOLANA_NETWORK` | `mainnet-beta` | `devnet` for `solana-devnet`; anything else means mainnet |
-| `FACILITATOR_URL` | `https://x402.org/facilitator` | Verifies and settles both rails |
-| `SOLANA_FEE_PAYER` | the x402.org facilitator's fee payer | Account that sponsors the SOL network fee |
+| `NETWORK` | `base-sepolia` | `base` for Base mainnet (or a CAIP-2 id) |
+| `SOLANA_NETWORK` | follows `NETWORK` (Devnet with `base-sepolia`, mainnet with `base`) | `devnet`, `mainnet-beta` or a CAIP-2 id |
+| `FACILITATOR_URL` | `https://x402.org/facilitator` on testnets, `https://facilitator.payai.network` on mainnet | Verifies and settles both rails |
 | `PUBLIC_BASE_URL` | request host | Absolute base for the `resource` field of the 402 |
 | `CONTACT_EMAIL` | the maintainer's address | Goes into the User-Agent sent to SEC EDGAR, as its [fair-access policy](https://www.sec.gov/os/webmaster-faq#developers) requires. Set your own before running this publicly. |
 | `COINGECKO_BASE_URL` | `https://api.coingecko.com/api/v3` | Point at CoinGecko Pro if you have a paid plan |
 
 ## Known limitations
 
-- **The payment settles before the route handler runs.** The paywall in `src/payments.ts` (settle at line 286, then `next()` at line 303) completes settlement first, and only then do `src/server.ts` lines 149 to 205 validate the path and query, call CoinGecko or EDGAR and answer. A malformed `coinId`, an unknown coin or ticker (404), an upstream rate limit (503) or an upstream failure (502) therefore return an error after the payment has already settled, with no refund path. Wrong-format input is cheap to avoid (check ids against CoinGecko's `/coins/list` and tickers against EDGAR first), but an upstream outage cannot be.
 - CoinGecko's free tier is rate limited per IP (the code comment says roughly 5 to 15 calls a minute) and answers 429. EDGAR throttles automated callers with 403. Both surface as HTTP 503 with `Retry-After`.
 - `/filings` covers US issuers that file with the SEC, from the `recent` list in EDGAR's submissions feed.
 
@@ -108,7 +106,7 @@ No. Both upstreams are keyless and called live. The only recommended setting is 
 
 ### Which networks and which facilitator does it use?
 
-Base `base-sepolia` (or `base` with `NETWORK=base`) and Solana `solana` mainnet (or `solana-devnet` with `SOLANA_NETWORK=devnet`), with USDC as the asset and `https://x402.org/facilitator` unless `FACILITATOR_URL` says otherwise. That facilitator lists only test networks, so use devnet and Base Sepolia with the defaults.
+Base Sepolia (`eip155:84532`) and Solana Devnet by default; `NETWORK=base` moves both to mainnet (`SOLANA_NETWORK` overrides the Solana side). The asset is USDC. One facilitator settles both rails: `https://x402.org/facilitator` on testnets, `https://facilitator.payai.network` on mainnet, unless `FACILITATOR_URL` says otherwise. Any x402 v2 client works, such as `@x402/fetch`; v1 clients (`x402-fetch` 1.x) are refused with a 402 that asks for `PAYMENT-SIGNATURE`.
 
 ### Is it free to try?
 
@@ -124,7 +122,7 @@ Common forms (10-K, 10-Q, 8-K, S-1, 4, DEF 14A, SC 13D/13G, 13F-HR, 6-K, 20-F an
 
 ### Will I be charged if the lookup fails?
 
-Possibly. See Known limitations: settlement happens before validation and the upstream call, so an unknown coin or an upstream error is returned after the payment settled.
+No. The server verifies the payment, runs the lookup, and settles only if the answer is below 400. A malformed `coinId`, an unknown coin or ticker (404), an upstream rate limit (503) or an upstream failure (502) is not charged. If settlement itself fails you get a 402 instead of the data.
 
 ### Where does the money go?
 

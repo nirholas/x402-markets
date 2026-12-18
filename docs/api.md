@@ -7,17 +7,19 @@ All paid routes return the purchased artifact in the **200 response body**.
 
 ## Payment
 
-Every paid route answers an unpaid request with **402** and an `accepts` array
-holding both rails:
+Every paid route answers an unpaid request with **402** and the x402 v2
+`PaymentRequired` object (base64 in the `PAYMENT-REQUIRED` header, and as the
+JSON body). Its `accepts` array holds both rails:
 
 | Rail | Network | Asset | payTo |
 |------|---------|-------|-------|
-| EVM | `base-sepolia` (`base` on mainnet) | USDC | `0x40252CFDF8B20Ed757D61ff157719F33Ec332402` |
-| Solana | `solana` (`solana-devnet` on devnet) | USDC | `WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW` |
+| EVM | `eip155:84532` Base Sepolia (`eip155:8453` Base on mainnet) | USDC | `0x40252CFDF8B20Ed757D61ff157719F33Ec332402` |
+| Solana | `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1` Devnet (`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` on mainnet) | USDC | `WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW` |
 
-Prices are quoted in USDC base units (6 decimals) as `maxAmountRequired`.
-On success the response carries `X-PAYMENT-RESPONSE`: base64 JSON with
-`{ success, rail, network, transaction, payer, amount, asset }`.
+Prices are quoted in USDC atomic units (6 decimals) as `amount`. Pay by
+retrying with the base64 `PaymentPayload` in `PAYMENT-SIGNATURE`. The payment is
+settled only when the route succeeds; the response then carries
+`PAYMENT-RESPONSE`: base64 JSON with `{ success, transaction, network, payer }`.
 
 ---
 
@@ -35,7 +37,7 @@ On success the response carries `X-PAYMENT-RESPONSE`: base64 JSON with
 ### Example request
 
 ```bash
-curl -s -H "X-PAYMENT: <base64 payload>" "http://localhost:4023/price/bitcoin"
+curl -s -H "PAYMENT-SIGNATURE: <base64 payload>" "http://localhost:4023/price/bitcoin"
 ```
 
 ### Response `200 application/json`
@@ -92,7 +94,7 @@ curl -s -H "X-PAYMENT: <base64 payload>" "http://localhost:4023/price/bitcoin"
 | 400 | `invalid_currency` | `vs` is not a currency code. |
 | 404 | `not_found` | CoinGecko has no coin with that id. |
 | 503 | `upstream_rate_limited` | CoinGecko throttled this server. |
-| 402 | — | No or invalid `X-PAYMENT`. Body carries `accepts` with both rails. |
+| 402 | — | No or invalid `PAYMENT-SIGNATURE`. Body carries `accepts` with both rails. |
 | 502 | `upstream_error` | The upstream data source failed or timed out. |
 
 ---
@@ -112,7 +114,7 @@ curl -s -H "X-PAYMENT: <base64 payload>" "http://localhost:4023/price/bitcoin"
 ### Example request
 
 ```bash
-curl -s -H "X-PAYMENT: <base64 payload>" "http://localhost:4023/filings/AAPL?limit=5&forms=10-K,10-Q,8-K"
+curl -s -H "PAYMENT-SIGNATURE: <base64 payload>" "http://localhost:4023/filings/AAPL?limit=5&forms=10-K,10-Q,8-K"
 ```
 
 ### Response `200 application/json`
@@ -182,7 +184,7 @@ curl -s -H "X-PAYMENT: <base64 payload>" "http://localhost:4023/filings/AAPL?lim
 | 400 | `invalid_limit` | `limit` outside 1…100. |
 | 404 | `not_found` | No SEC registrant is listed under that ticker. |
 | 503 | `upstream_rate_limited` | EDGAR throttled this server. |
-| 402 | — | No or invalid `X-PAYMENT`. Body carries `accepts` with both rails. |
+| 402 | — | No or invalid `PAYMENT-SIGNATURE`. Body carries `accepts` with both rails. |
 | 502 | `upstream_error` | The upstream data source failed or timed out. |
 
 
